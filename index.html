@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Xin Store ET – Shop Food, Electronics, Shoes, Clothing & More</title>
-<meta name="claude:search" content="Xin Store ET, an online shop for food, pizza, burgers, juices, electronics, shoes, clothing and beauty products in Ethiopia. Browse products by category, search, add items to a cart and place delivery or pickup orders. Dark gold night-sky storefront design, also called Xin Store 07."/>
+<meta name="claude:search" content="Xin Store ET, an online shop for food, juices, electronics, shoes, clothing and beauty products in Ethiopia. Browse products by category, search, add items to a cart and place delivery or pickup orders. Dark gold night-sky storefront design, also called Xin Store 07."/>
 <meta name="description" content="Xin Store ET — Ethiopia's online shop for food, electronics, shoes, clothing, beauty and more."/>
 <meta name="keywords" content="Xin Store ET, Xin Store 07, xin store, xinstore07, xin store ethiopia, online shop ethiopia, xinstore 07"/>
 <meta name="robots" content="index, follow"/>
@@ -359,7 +359,7 @@ img[data-logo]{display:block}
   <div class="catalog-heading"><div><span class="heading-star">★</span><h2 id="sectionTitle">Popular Products</h2></div><span class="catalog-note">SHOP YOUR FAVOURITES</span></div>
   <div id="productsGrid" class="catalog-groups"></div>
 </main>
-<footer class="site-footer"><div class="footer-logo"><img data-logo="full" alt="Xin Store ET"/></div><p>Your trusted online shop. Shop smart • Live better.</p><div class="footer-perks">🚚 Fast Delivery <span>•</span> 🛡️ Secure Ordering <span>•</span> 🎧 Customer Support</div></footer>
+<footer class="site-footer"><section id="about" style="max-width:640px;margin:0 auto 18px;padding:0 6px"><h2 style="color:#fd6a02;font-size:1.3rem;margin:0 0 8px">About Us</h2><p style="line-height:1.6;margin:0 0 10px">Xin Store ET is an online shop in Addis Ababa. We sell food, electronics, shoes, clothing, beauty products, stationery and gifts, with delivery or pickup at our shop near Piassa Gergis roundabout.</p><p style="margin:0">Questions or feedback? Contact us at <a href="mailto:gblu.global@gmail.com" style="color:#ff9a4d;font-weight:700">gblu.global@gmail.com</a></p></section><div class="footer-logo"><img data-logo="full" alt="Xin Store ET"/></div><p>Your trusted online shop. Shop smart • Live better.</p><div class="footer-perks">🚚 Fast Delivery <span>•</span> 🛡️ Secure Ordering <span>•</span> 🎧 Customer Support</div></footer>
 
 <div class="overlay" id="overlay" onclick="closeAllDrawers()"></div>
 
@@ -492,6 +492,8 @@ img[data-logo]{display:block}
       <div id="sec-settings" class="admin-section"><div class="form-group"><label>Announcement at the top of the site (empty hides it)</label><input type="text" id="setNotice"/></div><label class="x-row"><input type="checkbox" id="setClosed"/> Pause ordering (store closed)</label><div class="form-group"><label>Delivery fee per km (ETB)</label><input type="number" id="setKm"/></div><div class="form-group"><label>Take away fee, one burger or pizza (ETB)</label><input type="number" id="setOne"/></div><div class="form-group"><label>Take away fee each, two or more (ETB)</label><input type="number" id="setEach"/></div><div class="form-group"><label>Markup added to new items (%)</label><input type="number" id="setMarkup"/></div><button class="add-btn" onclick="saveSettings()">Save settings</button></div>
       <div id="sec-inventory" class="admin-section active">
         <button class="add-btn" style="background:#b00020;margin-bottom:.8rem" onclick="deleteAllItems()">Delete all items</button>
+        <button class="add-btn" style="margin-bottom:.8rem" onclick="restoreItems()">Restore starter items (emoji only)</button>
+        <button class="add-btn" style="margin-bottom:.8rem" onclick="addNewItems()">Add new items and update their prices</button>
         <div class="admin-list" id="adminProductList"></div>
       </div>
       <div id="sec-add" class="admin-section">
@@ -507,8 +509,6 @@ img[data-logo]{display:block}
             <option value="shoes">Shoes</option>
             <option value="clothing">Clothing</option>
             <option value="beauty">Beauty & Personal Care</option>
-            <option value="burger">Burgers</option>
-            <option value="pizza">Pizza</option>
             <option value="juice">Juices</option>
             <option value="fruits">Fruits</option>
           </select>
@@ -613,9 +613,192 @@ function applyRemoteCatalog(items) {
 }
 function unitOf(p) { return (p && p.unit) ? p.unit : "pcs"; }
 /*PRODUCTS_START*/const products = {
+  "n_calculator_sci": {"name": "Scientific Calculator", "cat": "stationery", "price": 2000, "unit": "pcs", "emoji": "🧮", "desc": "Scientific Calculator."},
+  "n_doll_medium": {"name": "Doll (Medium)", "cat": "gifts", "price": 1000, "unit": "pcs", "emoji": "🪆", "desc": "Doll (Medium)."},
+  "n_doll_large": {"name": "Doll (Large)", "cat": "gifts", "price": 3000, "unit": "pcs", "emoji": "🪆", "desc": "Doll (Large)."},
+  "n_airpods": {"name": "AirPods", "cat": "electronics", "price": 1300, "unit": "pair", "emoji": "🎧", "desc": "AirPods."},
+  "n_exercise_book": {"name": "Exercise Book", "cat": "stationery", "price": 100, "unit": "pcs", "emoji": "📓", "desc": "Exercise Book."},
+  "n_hardcover_notebook": {"name": "Hardcover Notebook", "cat": "stationery", "price": 200, "unit": "pcs", "emoji": "📔", "desc": "Hardcover Notebook."},
+  "n_pen": {"name": "Pen", "cat": "stationery", "price": 60, "unit": "pcs", "emoji": "🖊️", "desc": "Pen."},
+  "n_pencil": {"name": "Pencil", "cat": "stationery", "price": 40, "unit": "pcs", "emoji": "✏️", "desc": "Pencil."},
+  "n_eraser": {"name": "Eraser", "cat": "stationery", "price": 25, "unit": "pcs", "emoji": "🧽", "desc": "Eraser."},
+  "n_sharpener": {"name": "Sharpener", "cat": "stationery", "price": 40, "unit": "pcs", "emoji": "🔪", "desc": "Sharpener."},
+  "n_ruler": {"name": "Ruler", "cat": "stationery", "price": 90, "unit": "pcs", "emoji": "📏", "desc": "Ruler."},
+  "n_colored_pencils": {"name": "Colored Pencils", "cat": "stationery", "price": 250, "unit": "pack", "emoji": "🖍️", "desc": "Colored Pencils."},
+  "n_markers": {"name": "Markers", "cat": "stationery", "price": 300, "unit": "pack", "emoji": "🖍️", "desc": "Markers."},
+  "n_highlighter": {"name": "Highlighter", "cat": "stationery", "price": 200, "unit": "pcs", "emoji": "🖌️", "desc": "Highlighter."},
+  "n_glue_stick": {"name": "Glue Stick", "cat": "stationery", "price": 200, "unit": "pcs", "emoji": "🧴", "desc": "Glue Stick."},
+  "n_scissors": {"name": "Scissors", "cat": "stationery", "price": 120, "unit": "pcs", "emoji": "✂️", "desc": "Scissors."},
+  "n_stapler": {"name": "Stapler", "cat": "stationery", "price": 250, "unit": "pcs", "emoji": "📎", "desc": "Stapler."},
+  "n_geometry_set": {"name": "Geometry Set", "cat": "stationery", "price": 250, "unit": "set", "emoji": "📐", "desc": "Geometry Set."},
+  "n_a4_paper": {"name": "A4 Paper", "cat": "stationery", "price": 900, "unit": "ream", "emoji": "📄", "desc": "A4 Paper."},
+  "n_calculator": {"name": "Basic Calculator", "cat": "stationery", "price": 300, "unit": "pcs", "emoji": "🧮", "desc": "Calculator."},
+  "n_school_bag": {"name": "School Bag", "cat": "stationery", "price": 1500, "unit": "pcs", "emoji": "🎒", "desc": "School Bag."},
+  "n_doll": {"name": "Doll (Small)", "cat": "gifts", "price": 800, "unit": "pcs", "emoji": "🪆", "desc": "Doll."},
+  "n_flower_bouquet": {"name": "Flower Bouquet", "cat": "gifts", "price": 700, "unit": "bunch", "emoji": "💐", "desc": "Flower Bouquet."},
+  "n_macaroni": {"name": "Macaroni", "cat": "food", "price": 300, "unit": "500g", "emoji": "🍝", "desc": "Macaroni."},
+  "n_pasta": {"name": "Pasta", "cat": "food", "price": 250, "unit": "500g", "emoji": "🍝", "desc": "Pasta."},
+  "n_sunchips": {"name": "Sunchips", "cat": "food", "price": 100, "unit": "pack", "emoji": "🍟", "desc": "Sunchips."},
+  "n_hair_oil": {"name": "Hair Oil", "cat": "beauty", "price": 350, "unit": "bottle", "emoji": "🧴", "desc": "Hair Oil."},
+  "n_vaseline": {"name": "Vaseline", "cat": "beauty", "price": 200, "unit": "jar", "emoji": "🫙", "desc": "Vaseline."},
+  "n_deodorant": {"name": "Deodorant", "cat": "beauty", "price": 350, "unit": "pcs", "emoji": "🧴", "desc": "Deodorant."},
+  "f1": { name: "Premium Teff Sergegna", cat: "food", price: 5400, unit: "25kg", emoji: "🌾", desc: "High quality combined white and brown Teff grain for traditional Injera." },
+  "f2": { name: "Pure White Teff", cat: "food", price: 6000, unit: "25kg", emoji: "🌾", desc: "Super clean luxury Magna white teff grain harvested from Gojjam." },
+  "f3": { name: "Zuria Sunflower Oil", cat: "food", price: 2784, unit: "5L", emoji: "🍾", desc: "Fortified premium multi-purpose sunflower vegetable oil." },
+  "f4": { name: "Chef's Choice Cooking Oil", cat: "food", price: 2600, unit: "3L", emoji: "🍾", desc: "Popular brand palm olein liquid frying oil for daily cooking." },
+  "f5": { name: "Kibe", cat: "food", price: 2160, unit: "kg", emoji: "🧈", desc: "Rich fragrant traditional spiced butter perfect for Doro Wat & Kitfo." },
+  "f6": { name: "Tomoca Ground Coffee", cat: "food", price: 840, unit: "500g", emoji: "☕", desc: "Legendary local roasted dark Ethiopian Arabica blend coffee premium package." },
+  "f7": { name: "Abyssinia Premium Honey", cat: "food", price: 1560, unit: "kg", emoji: "🍯", desc: "Organic pure golden organic honey sourced straight from Gojjam forests." },
+  "f8": { name: "Traditional White Honey Gonder", cat: "food", price: 2040, unit: "kg", emoji: "🍯", desc: "Rare high-altitude smooth white honey known for its health values." },
+  "f9": { name: "Buna Board Espresso Coffee Beans", cat: "food", price: 1920, unit: "kg", emoji: "🫘", desc: "Export grade medium-roasted whole bean specialty coffee from Yirgacheffe." },
+  "f10": { name: "Shuro Powder", cat: "food", price: 600, unit: "kg", emoji: "🥘", desc: "Meticulously mixed authentic homemade spiced chickpea powder for Shiro Wat." },
+  "f11": { name: "Berbere", cat: "food", price: 1680, unit: "kg", emoji: "🌶️", desc: "Aromatic extra hot premium red pepper chili spice mixture blend." },
+  "f12": { name: "Mitin Shiro", cat: "food", price: 720, unit: "kg", emoji: "🥘", desc: "High-grade seasoned chickpea and split pea flour blend for quick gourmet cooking." },
+  "f13": { name: "Mekelesha", cat: "food", price: 300, unit: "250g", emoji: "🧂", desc: "Essential finishing aromatic spice blend added right before serving stews." },
+  "f14": { name: "Pasta Zara", cat: "food", price: 2160, unit: "5kg", emoji: "🍝", desc: "High-quality hard durum semolina pasta imported from Italy." },
+  "f15": { name: "Basmati Rice", cat: "food", price: 2184, unit: "5kg", emoji: "🍚", desc: "Long grain aromatic white basmati rice perfect for festive dinners." },
+  "f16": { name: "Whole Wheat Flour", cat: "food", price: 1200, unit: "10kg", emoji: "🌾", desc: "Stone ground high fiber local whole wheat flour safe for daily bread." },
+  "f19": { name: "Desta Sugar", cat: "food", price: 1386, unit: "5kg", emoji: "🍬", desc: "Refined pure sugar crystals standard essential for household kitchens." },
+  "f20": { name: "Mama Tomato Paste", cat: "food", price: 540, unit: "800g", emoji: "🥫", desc: "Rich thick double concentrated real tomato paste paste option." },
+  "f21": { name: "Aroma Olive Oil", cat: "food", price: 2400, unit: "1L", emoji: "🫒", desc: "First cold pressed natural healthy extra virgin olive oil." },
+  "f22": { name: "Kollo", cat: "food", price: 420, unit: "kg", emoji: "🍿", desc: "Crunchy traditional roasted snack barley mixed with safflower seeds." },
+  "f23": { name: "Nutella", cat: "food", price: 2160, unit: "750g", emoji: "🍫", desc: "Creamy hazelnut cocoa spread popular among kids and breakfast treats." },
+  "f24": { name: "Lipton Tea (100 bags)", cat: "food", price: 1020, unit: "pack", emoji: "🫖", desc: "Classic rich black tea blend bags for morning gatherings and traditional tea." },
+  "f25": { name: "Local Spiced Salt", cat: "food", price: 216, unit: "500g", emoji: "🧂", desc: "Iodized table salt combined with traditional garlic, ginger, and basil hints." },
+  "f26": { name: "Almarai Cheese Triangles", cat: "food", price: 540, unit: "pack", emoji: "🧀", desc: "Smooth creamy spreadable cheese portions beloved for quick breakfast rolls." },
+  "f27": { name: "ክክ ምስር", cat: "food", price: 600, unit: "2kg", emoji: "🫘", desc: "Split red lentils sorted completely clean for making savory Misir Wot." },
+  "f28": { name: "ድፍን ምስር", cat: "food", price: 540, unit: "2kg", emoji: "🫘", desc: "Nutritious whole brown/green lentils rich in fiber and proteins." },
+  "milk_past": { name: "Pasteurized Milk", cat: "food", price: 120, unit: "pack", emoji: "🥛", desc: "Fresh pasteurized milk." },
+  "f29": { name: "Oat Clif Oats", cat: "food", price: 900, unit: "kg", emoji: "🥣", desc: "Instant quick-cooking rolled oats choice for healthy morning meals." },
+  "f30": { name: "Assorted Biscuits (24 pcs)", cat: "food", price: 780, unit: "pack", emoji: "🍪", desc: "Sweet crunchy treats pack excellent for school children lunches or snack time." },
+  "e2": { name: "Oraimo FreePods 4", cat: "electronics", price: 6600, unit: "pcs", emoji: "🎧", desc: "Original true wireless active noise canceling earbuds with massive playback battery life." },
+  "e5": { name: "Xiaomi Redmi Note 13 Pro Charger", cat: "electronics", price: 3000, unit: "pcs", emoji: "⚡", desc: "67W fast charging original adapter with solid Type-C interface wire." },
+  "e6": { name: "Samsung Galaxy Fit 3", cat: "electronics", price: 9600, unit: "pcs", emoji: "⌚", desc: "Elegant fitness tracker displaying heart rate updates and chat alerts." },
+  "e7": { name: "Ucom USB Dual PC Joystick", cat: "electronics", price: 2400, unit: "pcs", emoji: "🎮", desc: "Plug and play dual vibration wired gamepad controllers for arcade lovers." },
+  "e8": { name: "Anti-Theft Laptop Backpack", cat: "electronics", price: 3000, unit: "pcs", emoji: "🎒", desc: "Waterproof secure tech compartment bag with an integrated charging dock route." },
+  "e9": { name: "Fantech RGB Mechanical Keyboard", cat: "electronics", price: 4800, unit: "pcs", emoji: "⌨️", desc: "Tactile clicky switches with beautiful customizable breathing neon background lights." },
+  "e10": { name: "Logitech M170 Wireless Mouse", cat: "electronics", price: 1200, unit: "pcs", emoji: "🖱️", desc: "Simple reliable 2.4Ghz standard office ergonomic scroll controller." },
+  "e11": { name: "JBL Tune 510BT", cat: "electronics", price: 7800, unit: "pcs", emoji: "🎧", desc: "Famous Pure Bass on-ear audio headset with long comfy listening pads." },
+  "e12": { name: "Hikvision 1080P Webcam", cat: "electronics", price: 4200, unit: "pcs", emoji: "📷", desc: "High-definition streaming cam perfect for online zoom meetings or remote jobs." },
+  "e13": { name: "SanDisk Ultra 128GB", cat: "electronics", price: 2160, unit: "pcs", emoji: "💽", desc: "USB 3.0 ultra fast data transfers for documents, movies, and backups." },
+  "e15": { name: "Boya BY-M1 Lapel Mic", cat: "electronics", price: 3000, unit: "pcs", emoji: "🎤", desc: "Clip-on condenser microphone for crystal clear tik-tok videos or content making." },
+  "e16": { name: "Tenda Wi-Fi Router", cat: "electronics", price: 4200, unit: "pcs", emoji: "🌐", desc: "High-speed broadband network coverage router for home or small cafes." },
+  "e17": { name: "HDMI to VGA Converter", cat: "electronics", price: 960, unit: "pcs", emoji: "🔌", desc: "Connect modern laptops easily to older university project digital screens." },
+  "e18": { name: "Universal 5m Extension Cord", cat: "electronics", price: 1800, unit: "pcs", emoji: "🔌", desc: "Heavy duty surge protection board multi socket connector safe for house devices." },
+  "e19": { name: "14-inch Ring Light + Stand", cat: "electronics", price: 4200, unit: "pcs", emoji: "💡", desc: "3 lighting color options perfect for modern beauty shops or online vloggers." },
+  "e21": { name: "Oraimo Toast 10 Powerbank", cat: "electronics", price: 3360, unit: "pcs", emoji: "🔋", desc: "Ultra thin 10000mAh dual output cell easily sliding in a light pocket." },
+  "e22": { name: "Apple 20W USB-C Adapter", cat: "electronics", price: 4200, unit: "pcs", emoji: "🔌", desc: "Original quick delivery wall brick charger for all premium iPhone models." },
+  "e23": { name: "Digital Kitchen Scale", cat: "electronics", price: 1440, unit: "pcs", emoji: "⚖️", desc: "Measures precisely from 1g to 10kg. Great tool for cafe or home bakeries." },
+  "e24": { name: "Baseus Magnetic Car Holder", cat: "electronics", price: 2160, unit: "pcs", emoji: "🧲", desc: "Strong heavy dashboard clip mount secure safe for Ride/Feres taxi drivers." },
+  "e25": { name: "Bluetooth Selfie Stick/Tripod", cat: "electronics", price: 2400, unit: "pcs", emoji: "🤳", desc: "Extendable hand stand with remote trigger control clicker for group photos." },
+  "e26": { name: "Type-C OTG Card Reader", cat: "electronics", price: 1020, unit: "pcs", emoji: "💾", desc: "Move camera files or phone documents direct without turning computers on." },
+  "e27": { name: "Feres Taxi LED Dashboard Light", cat: "electronics", price: 1800, unit: "pcs", emoji: "🚕", desc: "Bright glowing green interior dashboard window signal block for drivers." },
+  "e28": { name: "Rechargeable LED Desk Lamp", cat: "electronics", price: 3000, unit: "pcs", emoji: "💡", desc: "Eye-protection reading light featuring full operational battery during line failures." },
+  "e29": { name: "Wireless Bluetooth Earbuds Clear Case", cat: "electronics", price: 2400, unit: "pcs", emoji: "🎧", desc: "Futuristic see-through battery shell glowing audio design budget buds." },
+  "e30": { name: "Boya Shotgun Microphone", cat: "electronics", price: 6000, unit: "pcs", emoji: "🎤", desc: "Professional directional microphone capturing rich upfront clean media dialogue." },
+  "s2": { name: "Converse All Star High Leather", cat: "shoes", price: 9600, unit: "pair", emoji: "👟", desc: "Premium grade smooth leather variant of the classic evergreen sneakers." },
+  "s6": { name: "Zara Summer Slides", cat: "shoes", price: 4200, unit: "pair", emoji: "🩴", desc: "Comfortable stylish minimal design slip on slides for casual street wear." },
+  "s7": { name: "Gucci Classic Flat Shoes", cat: "shoes", price: 6000, unit: "pair", emoji: "🥿", desc: "Elegant designer pattern ballerina style office flats for women." },
+  "s13": { name: "Skechers Women Air Sneakers", cat: "shoes", price: 6000, unit: "pair", emoji: "👟", desc: "Soft foam memory base lightweight shoes for women standing for long hours." },
+  "s14": { name: "Genuine Leather Sandals", cat: "shoes", price: 4200, unit: "pair", emoji: "👡", desc: "Comfortable breathable open leather casual footwear suitable for warm days." },
+  "s15": { name: "Naked Wolfe Platform Sneakers", cat: "shoes", price: 9600, unit: "pair", emoji: "👟", desc: "Chunky trendy high platform statement design fashion sneakers." },
+  "s16": { name: "Merrall Hiking Shoes", cat: "shoes", price: 9600, unit: "pair", emoji: "🥾", desc: "Extra grip professional outdoor adventure trail tracking gear." },
+  "s18": { name: "Puma Suede Classic", cat: "shoes", price: 8400, unit: "pair", emoji: "👟", desc: "Simple clean profile classic daily wear casual campus shoes." },
+  "s19": { name: "Vans Old Skool", cat: "shoes", price: 8400, unit: "pair", emoji: "👟", desc: "Low top lace up skateboarding canvas sneakers loved by youths." },
+  "s21": { name: "Crocs Classic Clogs", cat: "shoes", price: 5400, unit: "pair", emoji: "🩴", desc: "Waterproof ultimate relax breathability slide clogs for indoor/outdoor use." },
+  "s23": { name: "Chunky Block Heels", cat: "shoes", price: 4800, unit: "pair", emoji: "👠", desc: "Gorgeous sturdy heel formal event party shoe pairs for wedding events." },
+  "s24": { name: "Birkenstock Style Cork Sandals", cat: "shoes", price: 4200, unit: "pair", emoji: "🩴", desc: "Ergonomic leather cork sole slip on slippers contouring to foot shape." },
+  "s26": { name: "Reebok Classic Leather", cat: "shoes", price: 8400, unit: "pair", emoji: "👟", desc: "Clean all-white comfortable traditional workout athleisure sneakers." },
+  "s27": { name: "Tommy Hilfiger Slip-on Loafers", cat: "shoes", price: 9600, unit: "pair", emoji: "👞", desc: "Lightweight flexible canvas driver moccasins for casual driving convenience." },
+  "s28": { name: "Under Armour Gym Shoes", cat: "shoes", price: 9600, unit: "pair", emoji: "👟", desc: "Breathable stretch weave training sneakers with responsive ground control." },
+  "s29": { name: "Kids Light-Up Sneakers", cat: "shoes", price: 3000, unit: "pair", emoji: "👟", desc: "Fun flashing LED lights comfort sports active shoes for children." },
+  "s30": { name: "Traditional Knit Accent Loafers", cat: "shoes", price: 4800, unit: "pair", emoji: "👞", desc: "Unique local fusion leather loafers integrated with Habesha cultural woven arts." },
+  "c1": { name: "Ethiopia National Team Jersey", cat: "clothing", price: 4200, unit: "pcs", emoji: "👕", desc: "Premium dry-fit green/yellow official local soccer team wear design." },
+  "c2": { name: "Women's Velvet Bodycon Dress", cat: "clothing", price: 4200, unit: "pcs", emoji: "👗", desc: "Stunning curve fitting luxury dress choice for high-end dinner events." },
+  "c3": { name: "Thick Knit Winter Sweater", cat: "clothing", price: 3600, unit: "pcs", emoji: "🧥", desc: "Heavy fabric high neck warm winter sweater perfect for Addis cold seasons." },
+  "c4": { name: "Turkish Abaya", cat: "clothing", price: 7200, unit: "pcs", emoji: "🧕", desc: "Beautifully styled high-end imported fabric loose fitting modest gown code." },
+  "c6": { name: "Unisex Black Hoodie", cat: "clothing", price: 4200, unit: "pcs", emoji: "🧥", desc: "Ultra thick heavy cotton fleece cozy hoodie with front kangaroo pocket." },
+  "c7": { name: "Argentina Three-Star Jersey", cat: "clothing", price: 4200, unit: "pcs", emoji: "👕", desc: "Official world cup celebration edition dry fit athletic fan shirt." },
+  "c8": { name: "Men's Denim Jacket", cat: "clothing", price: 4800, unit: "pcs", emoji: "🧥", desc: "Durable authentic vintage indigo wash denim jeans outer jacket layer." },
+  "c9": { name: "Women's Summer Jumpsuit", cat: "clothing", price: 4200, unit: "pcs", emoji: "🩱", desc: "Breathable lightweight complete one piece fashionable lounge attire." },
+  "c11": { name: "Men's Chino Pants", cat: "clothing", price: 3000, unit: "pcs", emoji: "👖", desc: "Smart office casual multi utility premium cotton straight khaki slacks." },
+  "c12": { name: "Oversized T-shirt", cat: "clothing", price: 1200, unit: "pcs", emoji: "👕", desc: "Heavyweight drop shoulder plain drop streetwear essential shirt." },
+  "c13": { name: "Women's Silk Pajama Set", cat: "clothing", price: 3000, unit: "set", emoji: "👚", desc: "Ultra smooth satin nightgown and pajama set comfortable for sleeping." },
+  "c14": { name: "Men's Formal White Shirt", cat: "clothing", price: 3000, unit: "pcs", emoji: "👔", desc: "Easy iron corporate dress shirt crisp sharp collar profile." },
+  "c15": { name: "Women's Pleated Maxi Skirt", cat: "clothing", price: 3000, unit: "pcs", emoji: "👗", desc: "Flowy elastic high waist long skirt carrying attractive colorful print accents." },
+  "c16": { name: "Fleece Tracksuit", cat: "clothing", price: 5400, unit: "pcs", emoji: "👟", desc: "Matching active pullover and joggers kit supreme for gym running loops." },
+  "c17": { name: "Ethiopian Cotton Netela", cat: "clothing", price: 1800, unit: "pcs", emoji: "🧣", desc: "Fine white cotton shawl with brilliant colorful handmade border detailing." },
+  "c18": { name: "Men's Cargo Shorts", cat: "clothing", price: 2160, unit: "pcs", emoji: "🩳", desc: "Multi pocket rugged outdoor tactical casual shorts for tracking trips." },
+  "c19": { name: "Kids Puffer Coat", cat: "clothing", price: 4200, unit: "pcs", emoji: "🧥", desc: "Warm synthetic down insulation windbreaker jacket shielding kids safe." },
+  "c20": { name: "Women's Knit Top", cat: "clothing", price: 2160, unit: "pcs", emoji: "👚", desc: "Ribbed flexible slim fit blouse layer pairing nicely with denim lines." },
+  "c21": { name: "Men's Smart Fit Blazer", cat: "clothing", price: 7200, unit: "pcs", emoji: "🧥", desc: "Tailored modern look single breasted suit jacket suited for functions." },
+  "c22": { name: "Women's Stretch Jeans", cat: "clothing", price: 3000, unit: "pcs", emoji: "👖", desc: "Premium elastic recovery classic denim jeans accentuating styles." },
+  "c23": { name: "Unisex Summer Beach Shirt", cat: "clothing", price: 2160, unit: "pcs", emoji: "👕", desc: "Lightweight Cuban collar breezy shirt boasting attractive tropical patterns." },
+  "c24": { name: "Knitted Cardigan", cat: "clothing", price: 3600, unit: "pcs", emoji: "🧥", desc: "Open front soft loose layout sweater drape excellent for layering wardrobe." },
+  "c25": { name: "Maternity Support Belt", cat: "clothing", price: 3000, unit: "pcs", emoji: "🤰", desc: "Postpartum recovery body wrap brace assisting new mothers safety." },
+  "c26": { name: "Baby Cotton Romper", cat: "clothing", price: 2400, unit: "pcs", emoji: "👶", desc: "Soft snap button closure newborn bodysuit non irritating dye mix." },
+  "c27": { name: "Men's Gym Shorts", cat: "clothing", price: 1440, unit: "pcs", emoji: "🩳", desc: "Sweat wicking built-in liner athletic running short trunks with split hem." },
+  "c28": { name: "Chiffon Hijab Bundle", cat: "clothing", price: 1800, unit: "pack", emoji: "🧕", desc: "3 pack versatile breathable lightweight Georgette fabric multi color hijabs." },
+  "c30": { name: "Lion Motif T-shirt", cat: "clothing", price: 1440, unit: "pcs", emoji: "👕", desc: "Stunning historical Judah lion artwork golden printed on rich local black cotton." },
+  "b1": { name: "CeraVe Hydrating Cleanser", cat: "beauty", price: 5400, unit: "pcs", emoji: "🧴", desc: "Dermatologist recommended non foaming wash removing makeup dirt layers safely." },
+  "b2": { name: "The Ordinary Niacinamide", cat: "beauty", price: 3600, unit: "pcs", emoji: "🧪", desc: "Highly demanded active formula reducing blemish appearances balancing oil skin." },
+  "b3": { name: "COSRX Snail 96 Mucin", cat: "beauty", price: 6000, unit: "pcs", emoji: "🐌", desc: "Korean skincare holy grail essence repairing damaged skin deeply moisturizing." },
+  "b5": { name: "La Roche-Posay Anthelios SPF50", cat: "beauty", price: 6600, unit: "pcs", emoji: "☀️", desc: "Ultra light fluid fluid high guard face shield protection against harsh sun lines." },
+  "b6": { name: "Maybelline SuperStay Matte Ink", cat: "beauty", price: 2160, unit: "pcs", emoji: "💄", desc: "Up to 16 hour transfer proof intense liquid bold lip stain option." },
+  "b7": { name: "Dr Rashel Vitamin C Kit", cat: "beauty", price: 3000, unit: "pcs", emoji: "🧴", desc: "Complete 5-in-1 combo consisting cleanser, toner, serum, face cream products." },
+  "b8": { name: "Black Castor Oil", cat: "beauty", price: 1800, unit: "pcs", emoji: "🌱", desc: "100% natural pure local cold pressed oil strengthening modern curly hair strands." },
+  "b9": { name: "Neutrogena Hydro Boost 50ml", cat: "beauty", price: 4800, unit: "pcs", emoji: "💧", desc: "Hyaluronic acid charged refreshing fast absorption lock cream base." },
+  "b10": { name: "Garnier Micellar Water", cat: "beauty", price: 2400, unit: "pcs", emoji: "💧", desc: "All-in-1 makeup remover lifting residue without hard rubbing actions." },
+  "b11": { name: "Anua Heartleaf Toner", cat: "beauty", price: 6000, unit: "pcs", emoji: "🧪", desc: "Calming toner popular for reducing redness irritation acne prone areas." },
+  "b12": { name: "Beauty of Joseon Relief Sun", cat: "beauty", price: 5400, unit: "pcs", emoji: "☀️", desc: "Creamy organic rice extract base non sticky zero white cast sunscreen choice." },
+  "b13": { name: "Paula's Choice 2% BHA", cat: "beauty", price: 8400, unit: "pcs", emoji: "🧪", desc: "Salicylic acid solution clear blackheads pores smoothing skin tones completely." },
+  "b14": { name: "Raw Shea Butter", cat: "beauty", price: 2160, unit: "kg", emoji: "🧈", desc: "Pure organic yellow body butter excellent for healing dry stretch marks stretch lines." },
+  "b15": { name: "32-Piece Makeup Brush Set", cat: "beauty", price: 3000, unit: "set", emoji: "🖌️", desc: "Soft synthetic fibers handles including beauty leather traveling bag case accessory." },
+  "b16": { name: "Huda Beauty Matte Obsessions Palette", cat: "beauty", price: 6000, unit: "pcs", emoji: "🎨", desc: "9 highly pigmented warm neutral daily makeup looks shadow compact collection." },
+  "b17": { name: "Mielle Rosemary Mint Hair Oil", cat: "beauty", price: 4200, unit: "pcs", emoji: "🌱", desc: "Biotin infused active organic hair oil boosting scalp health edge growth." },
+  "b18": { name: "Cetaphil Cleanser 500ml", cat: "beauty", price: 6000, unit: "pcs", emoji: "🧴", desc: "Hypoallergenic soap free wash suitable for highly sensitive skin profiles." },
+  "b19": { name: "Victoria's Secret Bare Vanilla Mist", cat: "beauty", price: 4200, unit: "pcs", emoji: "✨", desc: "Sweet cozy vanilla fragrance cloud body splash loved for daily refreshes." },
+  "b20": { name: "Axe Dark Temptation (3 pcs)", cat: "beauty", price: 3000, unit: "pack", emoji: "💨", desc: "48 hour high protection chocolate essence men aerosol body spray value." },
+  "b21": { name: "Body Shop Tea Tree Facial Wash", cat: "beauty", price: 4200, unit: "pcs", emoji: "🌱", desc: "Purifying targeted gel wash ideal for controlling active breakout marks blemishes." },
+  "b22": { name: "L'Oreal Infallible Foundation", cat: "beauty", price: 4800, unit: "pcs", emoji: "🧴", desc: "High coverage breathable liquid base control setting comfortable matte finishes." },
+  "b23": { name: "Olaplex No.3 Hair Perfector", cat: "beauty", price: 7200, unit: "pcs", emoji: "🧪", desc: "Deep structural hair bond building pre-shampoo premium care fluid cream." },
+  "b24": { name: "Jade Roller/Gua Sha Set", cat: "beauty", price: 1800, unit: "set", emoji: "💚", desc: "Natural cooling gemstone massage rollers lifting face puffy appearances." },
+  "b25": { name: "24K Gold Collagen Eye Patches", cat: "beauty", price: 1800, unit: "pcs", emoji: "✨", desc: "60 gel masks reducing under eye dark circles fine line stresses." },
+  "b26": { name: "Sadoer Aloe Vera Gel", cat: "beauty", price: 1200, unit: "pcs", emoji: "🌱", desc: "99% pure hydration aloe soothing extract calming sun irritated skin layers." },
+  "b27": { name: "Eucerin Roughness Relief Lotion", cat: "beauty", price: 6000, unit: "pcs", emoji: "🧴", desc: "Urea enriched specialized dry scaling skin intensive therapy cream." },
+  "b28": { name: "Dr Teal's Epsom Salt", cat: "beauty", price: 3000, unit: "pcs", emoji: "🧂", desc: "Aromatic therapeutic bath crystal salt relaxing sore muscles stress lines." },
+  "b29": { name: "PanOxyl 10% Acne Wash", cat: "beauty", price: 5400, unit: "pcs", emoji: "🧪", desc: "Maximum strength wash killing acne causing bacteria instantly on contact paths." },
+  "b30": { name: "Aztec Secret Healing Clay Mask", cat: "beauty", price: 3600, unit: "pcs", emoji: "🏺", desc: "100% natural calcium bentonite deep pore clay clearing facial oils." },
+  "fr1": { name: "Mango", cat: "fruits", price: 240, unit: "kg", emoji: "🥭", desc: "Fresh ripe mangoes." },
+  "fr2": { name: "Banana", cat: "fruits", price: 180, unit: "kg", emoji: "🍌", desc: "Fresh bananas." },
+  "fr3": { name: "Papaya", cat: "fruits", price: 204, unit: "kg", emoji: "🍈", desc: "Fresh papaya." },
+  "fr4": { name: "Avocado", cat: "fruits", price: 324, unit: "kg", emoji: "🥑", desc: "Fresh avocados." },
+  "fr5": { name: "Orange", cat: "fruits", price: 420, unit: "kg", emoji: "🍊", desc: "Fresh oranges." },
+  "fr6": { name: "Strawberry", cat: "fruits", price: 420, unit: "kg", emoji: "🍓", desc: "Fresh strawberries." },
+  "fr7": { name: "Pineapple", cat: "fruits", price: 300, unit: "pcs", emoji: "🍍", desc: "Fresh pineapple." },
+  "fr8": { name: "Watermelon", cat: "fruits", price: 132, unit: "kg", emoji: "🍉", desc: "Fresh watermelon." },
+  "fr9": { name: "Guava", cat: "fruits", price: 172, unit: "kg", emoji: "🍈", desc: "Fresh guava." },
+  "fr10": { name: "Lemon", cat: "fruits", price: 221, unit: "kg", emoji: "🍋", desc: "Fresh lemons." },
+  "fr11": { name: "Apple", cat: "fruits", price: 1030, unit: "kg", emoji: "🍎", desc: "Fresh red apples." },
+  "fr12": { name: "Grapes", cat: "fruits", price: 2208, unit: "kg", emoji: "🍇", desc: "Fresh grapes." },
+  "fr13": { name: "Coconut", cat: "fruits", price: 2760, unit: "kg", emoji: "🥥", desc: "Fresh coconut." },
+  "fr14": { name: "Lime", cat: "fruits", price: 192, unit: "kg", emoji: "🍋", desc: "Fresh limes." },
+  "fr15": { name: "Tangerine", cat: "fruits", price: 576, unit: "kg", emoji: "🍊", desc: "Fresh tangerines." },
+  "jc1": { name: "Mango Juice", cat: "juice", price: 230, unit: "glass", emoji: "🥭", desc: "fresh mango juice" },
+  "jc2": { name: "Avocado Juice", cat: "juice", price: 240, unit: "glass", emoji: "🥑", desc: "avocado juice spris layered" },
+  "jc3": { name: "Papaya Juice", cat: "juice", price: 210, unit: "glass", emoji: "🍈", desc: "fresh papaya juice" },
+  "jc4": { name: "Orange Juice", cat: "juice", price: 220, unit: "glass", emoji: "🍊", desc: "fresh squeezed orange juice" },
+  "jc5": { name: "Pineapple Juice", cat: "juice", price: 220, unit: "glass", emoji: "🍍", desc: "fresh pineapple juice" },
+  "jc6": { name: "Strawberry Juice", cat: "juice", price: 240, unit: "glass", emoji: "🍓", desc: "fresh strawberry juice" },
+  "jc7": { name: "Guava Juice", cat: "juice", price: 210, unit: "glass", emoji: "🧃", desc: "fresh guava juice" },
+  "jc8": { name: "Watermelon Juice", cat: "juice", price: 200, unit: "glass", emoji: "🍉", desc: "fresh watermelon juice" },
+  "jc9": { name: "Mixed Fruit Juice (Spris)", cat: "juice", price: 250, unit: "glass", emoji: "🧃", desc: "mixed fruit juice avocado mango papaya spris" },
+  "jc10": { name: "Lemonade", cat: "juice", price: 200, unit: "glass", emoji: "🍋", desc: "fresh lemonade lemon juice" },
 };/*PRODUCTS_END*/
+const STARTER = JSON.parse(JSON.stringify(products));
+const TOO_PRICEY = ['e1', 'e3', 'e4', 'e14', 'e20', 's1', 's3', 's4', 's5', 's8', 's9', 's10', 's11', 's12', 's17', 's20', 's22', 's25', 'c5', 'c10', 'c29', 'b4', 'f17', 'f18', 'bg1', 'bg2', 'bg3', 'bg4', 'bg5', 'bg6', 'bg7', 'bg9', 'bg10', 'pz1', 'pz2', 'pz3', 'pz4', 'pz6', 'pz7', 'pz9', 'pz10'];
 
-let CATS = [['food','Food','🛒'],['burger','Burgers','🍔'],['pizza','Pizza','🍕'],['juice','Juices','🧃'],['electronics','Electronics','▣'],['shoes','Shoes','👟'],['clothing','Clothing','♧'],['beauty','Beauty','✦'],['fruits','Fruits','🍎']].map(a => ({ id: a[0], name: a[1], icon: a[2] }));
+let CATS = [['food','Food','🛒'],['stationery','Stationery','✏️'],['gifts','Dolls & Flowers','💐'],['juice','Juices','🧃'],['electronics','Electronics','▣'],['shoes','Shoes','👟'],['clothing','Clothing','♧'],['beauty','Beauty','✦'],['fruits','Fruits','🍎']].map(a => ({ id: a[0], name: a[1], icon: a[2] }));
 let CFG = { notice: '', closed: false, markup: 15, one: 100, each: 70, km: 20 };
 let cart = {};
 let activeCategory = 'all';
@@ -822,7 +1005,7 @@ function renderProducts() {
     visibleCount += items.length;
     const cards = items.map(([id,p]) => `
       <div class="product-card">
-        <div class="product-img">${(p.img || autoPhotos[p.name]) ? `<img src="${p.img || autoPhotos[p.name]}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${p.emoji}'"/>` : `<span style="font-size:3.5rem">${p.emoji}</span>`}</div>
+        <div class="product-img">${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${p.emoji}'"/>` : `<span style="font-size:3.5rem">${p.emoji}</span>`}</div>
         <div class="product-info">
           <div class="product-name">${p.name}</div>
           <div class="product-footer">
@@ -880,7 +1063,7 @@ function renderCartItems() {
     total += subtotal;
     html += `
       <div class="cart-item">
-        <div class="cart-item-emoji">${(p.img || autoPhotos[p.name]) ? `<img src="${p.img || autoPhotos[p.name]}" alt="" style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px"/>` : p.emoji}</div>
+        <div class="cart-item-emoji">${p.img ? `<img src="${p.img}" alt="" style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px"/>` : p.emoji}</div>
         <div class="cart-item-info">
           <div class="cart-item-name">${p.name}</div>
           <div class="cart-item-price">${p.price.toLocaleString()} ETB / ${unitOf(p)}</div>
@@ -1663,6 +1846,22 @@ const PHOTO_TOPICS = {
 })();
 
 // ---- Admin console: categories, settings, visitors ----
+function restoreItems() {
+  if (!adminAuthenticated || !confirm('Put the starter items back with emoji only and publish?')) return;
+  TOO_PRICEY.forEach(id => delete products[id]);
+  Object.assign(products, JSON.parse(JSON.stringify(STARTER)));
+  Object.keys(products).forEach(k => { if (['burger', 'pizza'].includes(products[k].cat)) delete products[k]; });
+  CATS = CATS.filter(c => !['burger', 'pizza'].includes(c.id));
+  addNewItems();
+  renderProducts();
+}
+function addNewItems() {
+  if (!adminAuthenticated) return;
+  ["n_macaroni", "n_pasta", "n_sunchips", "n_exercise_book", "n_pen", "n_pencil", "n_eraser", "n_sharpener", "n_ruler", "n_colored_pencils", "n_markers", "n_highlighter", "n_glue_stick", "n_school_bag", "n_calculator", "n_doll"].forEach(k => { if (products[k]) Object.assign(products[k], { name: STARTER[k].name, price: STARTER[k].price }); });
+  Object.keys(STARTER).filter(k => k.startsWith('n_') && !products[k]).forEach(k => products[k] = Object.assign({}, STARTER[k]));
+  [['stationery', 'Stationery', '✏️'], ['gifts', 'Dolls & Flowers', '💐']].forEach(a => { if (!CATS.some(c => c.id === a[0])) CATS.push({ id: a[0], name: a[1], icon: a[2] }); });
+  saveConfig(); renderAdminInventory(); publishNow(true);
+}
 function deleteAllItems() {
   if (!adminAuthenticated || !confirm('Delete every item from your live website? This cannot be undone.')) return;
   Object.keys(products).forEach(k => delete products[k]);
