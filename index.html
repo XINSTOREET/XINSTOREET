@@ -296,6 +296,23 @@ img[data-logo]{display:block}
   <div class="shooting-star" style="top:18%;left:20%;animation-delay:9s;"></div>
 </div>
 
+<div class="welcome-overlay hidden" id="welcomeGate">
+  <form class="welcome-box" style="background:#fff;max-height:100%;overflow:auto" onsubmit="submitGate(event)" novalidate>
+    <img data-logo="mark" alt="Xin Store ET" style="width:72px;margin:0 auto .8rem"/>
+    <h2>Welcome to Xin Store ET</h2>
+    <p>Please enter your details before you start shopping.</p>
+    <div class="form-group" style="text-align:left"><label>Full name</label><input type="text" id="gateName" placeholder="First name and father's name" autocomplete="name"/></div>
+    <div class="form-group" style="text-align:left"><label>Email</label><input type="email" id="gateEmail" placeholder="you@example.com" autocomplete="email"/></div>
+    <div class="form-group" style="text-align:left"><label>Phone number</label><input type="tel" id="gatePhone" placeholder="0911234567" autocomplete="tel"/></div>
+    <div class="form-group" id="gateCodeBox" style="text-align:left;display:none"><label>Enter the 6-digit code we emailed you</label><input type="text" id="gateCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"/>
+      <button type="button" onclick="sendCode()" style="background:none;border:0;color:#666;text-decoration:underline;cursor:pointer;margin-top:.4rem">Send a new code</button></div>
+    <div class="w-error" id="gateError" role="alert"></div>
+    <button type="submit" class="guest-btn" id="gateBtn">Enter the store</button>
+    <p style="margin:.8rem 0 .4rem">Your details are saved on this device and sent to the shop with your orders.</p>
+    <button type="button" onclick="gateOwner()" style="background:none;border:0;color:#666;text-decoration:underline;cursor:pointer">Store owner? Sign in</button>
+  </form>
+</div>
+
 <header class="site-header">
   <div class="brand-lockup">
     <img class="brand-logo" data-logo="mark" alt="Xin Store ET logo"/>
@@ -818,7 +835,7 @@ function buildOrderMessage(name, phone, address, subtotal, fee, grandTotal) {
   }
   lines.push("");
   lines.push(`👤 Name: ${name}`);
-  { const pr = getProfile(); if (pr && pr.email) lines.push(`📧 Email: ${String(pr.email).replace(/[<>&]/g, "")}`); }
+  { const pr = getProfile(); if (pr && pr.email) lines.push(`📧 Email: ${String(pr.email).replace(/[<>&]/g, "")}${pr.verified === pr.email ? " ✅ verified" : ""}`); }
   lines.push(`📞 Phone: ${phone}`);
   if (orderMode === 'delivery') {
     if (address) lines.push(`📝 Notes: ${address}`);
@@ -1680,6 +1697,104 @@ function continueSignIn() {
     if (p) { if (name) p.name = name; if (phone) p.phone = phone; setProfile(p); }
     return r;
   };
+})();
+
+// ---- Entry form: name, email and phone before shopping ----
+let ownerSigningIn = false;
+// EmailJS settings for email codes (Public Key only, never the Private Key).
+const EMAILJS_SERVICE = 'service_imaropp';
+const EMAILJS_TEMPLATE = 'template_ccjqyh9';
+const EMAILJS_PUBLIC_KEY = 'vE1gmAVkEfzs5uy7E';
+const CODE_KEY = 'xin_email_code';
+let memoryCode = null, lastSent = 0;
+function saveCode(c) { memoryCode = c; try { sessionStorage.setItem(CODE_KEY, JSON.stringify(c)); } catch (e) {} }
+function loadCode() { try { return JSON.parse(sessionStorage.getItem(CODE_KEY)) || memoryCode; } catch (e) { return memoryCode; } }
+let codeSentTo = '';
+function gateMsg(msg) { const err = document.getElementById('gateError'); err.textContent = msg; err.style.display = msg ? 'block' : 'none'; }
+function showCodeStep(on) {
+  document.getElementById('gateCodeBox').style.display = on ? 'block' : 'none';
+  document.getElementById('gateBtn').textContent = on ? 'Verify and enter' : (EMAILJS_PUBLIC_KEY ? 'Send me a code' : 'Enter the store');
+  if (!on) { codeSentTo = ''; document.getElementById('gateCode').value = ''; }
+}
+async function askServer(data) {
+  gateMsg('');
+  if (data.action === 'verify') {
+    const c = loadCode();
+    if (!c || c.email !== data.email || Date.now() > c.until) { gateMsg('The code expired. Ask for a new one.'); return false; }
+    if (c.tries >= 5) { gateMsg('Too many wrong tries. Ask for a new code.'); return false; }
+    if (data.code !== c.code) { c.tries++; saveCode(c); gateMsg('Wrong code. Please check and try again.'); return false; }
+    saveCode(null);
+    return true;
+  }
+  if (Date.now() - lastSent < 60000) { gateMsg('Please wait one minute before asking for a new code.'); return false; }
+  const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+  const until = Date.now() + 15 * 60000;
+  const btn = document.getElementById('gateBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: EMAILJS_SERVICE, template_id: EMAILJS_TEMPLATE, user_id: EMAILJS_PUBLIC_KEY,
+        template_params: { email: data.email, passcode: code, time: new Date(until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) } })
+    });
+    if (!r.ok) { console.error('EmailJS:', r.status, await r.text()); gateMsg('We could not send the code. Please try again later.'); return false; }
+    lastSent = Date.now();
+    saveCode({ email: data.email, code: code, until: until, tries: 0 });
+    return true;
+  } catch (e) { gateMsg('Could not connect. Check your internet and try again.'); return false; }
+  finally { btn.disabled = false; }
+}
+async function sendCode() {
+  if (document.getElementById('gateBtn').disabled) return;
+  const email = document.getElementById('gateEmail').value.trim().toLowerCase();
+  if (await askServer({ action: 'send', email: email })) { showCodeStep(true); codeSentTo = email; document.getElementById('gateCode').focus(); }
+}
+function syncGate() {
+  const p = getProfile();
+  const done = !!(p && p.name && p.email && p.phone && (!EMAILJS_PUBLIC_KEY || p.verified === p.email));
+  const gate = document.getElementById('welcomeGate');
+  const show = !done && !adminAuthenticated && !ownerSigningIn;
+  if (show && gate.classList.contains('hidden') && p) {
+    document.getElementById('gateName').value = p.name || '';
+    document.getElementById('gateEmail').value = p.email || '';
+    document.getElementById('gatePhone').value = p.phone || '';
+  }
+  if (!show || gate.classList.contains('hidden')) showCodeStep(false);
+  gate.classList.toggle('hidden', !show);
+  document.body.style.overflow = show ? 'hidden' : '';
+}
+async function submitGate(e) {
+  e.preventDefault();
+  const name = document.getElementById('gateName').value.replace(/[<>&]/g, '').trim();
+  const email = document.getElementById('gateEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('gatePhone').value.trim();
+  const digits = phone.replace(/[\s\-()]/g, '');
+  let msg = '';
+  if (name.split(/\s+/).filter(function(w) { return w.length >= 2; }).length < 2) msg = "Please enter your full name (first name and father's name).";
+  else if (!/^[^\s@<>&]+@[^\s@<>&]+\.[^\s@<>&]+$/.test(email)) msg = 'Please enter a valid email address.';
+  else if (!/^(\+?251|0)?[79]\d{8}$/.test(digits) && !/^\+\d{9,15}$/.test(digits)) msg = 'Please enter a valid phone number, for example 0911234567.';
+  gateMsg(msg);
+  if (msg || document.getElementById('gateBtn').disabled) return;
+  const old = getProfile();
+  const profile = { name: name, email: email, phone: phone };
+  if (EMAILJS_PUBLIC_KEY) {
+    if (!(old && old.verified === email)) {
+      if (codeSentTo !== email) { showCodeStep(false); await sendCode(); return; }
+      const code = document.getElementById('gateCode').value.trim();
+      if (!/^\d{6}$/.test(code)) { gateMsg('Enter the 6-digit code from your email.'); return; }
+      if (!(await askServer({ action: 'verify', email: email, code: code }))) return;
+    }
+    profile.verified = email;
+  }
+  setProfile(profile);
+  updateProfileUI();
+}
+function gateOwner() { ownerSigningIn = true; syncGate(); openAdminLogin(); }
+(function() {
+  const origUI = window.updateProfileUI;
+  window.updateProfileUI = function() { origUI.apply(this, arguments); syncGate(); };
+  const origClose = window.closeAdminLogin;
+  window.closeAdminLogin = function() { origClose.apply(this, arguments); ownerSigningIn = false; syncGate(); };
 })();
 </script>
 <script type="module">
