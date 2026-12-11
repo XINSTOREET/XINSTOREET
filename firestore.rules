@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'gblu.global@gmail.com'; }
+    match /catalog/{id} { allow read: if true; allow write: if admin(); }
+    match /visitors/{id} {
+      allow create, update: if request.resource.data.keys().hasOnly(['first','last','visits','name','email','phone']);
+      allow read, delete: if admin();
+    }
+    match /orders/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['total','at']) && request.resource.data.total is number;
+      allow read, delete: if admin();
+    }
+  }
+}
