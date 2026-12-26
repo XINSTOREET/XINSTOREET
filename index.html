@@ -425,7 +425,7 @@ img[data-logo]{display:block}
       <div id="sec-inventory" class="admin-section active">
         <button class="add-btn" style="background:#b00020;margin-bottom:.8rem" onclick="deleteAllItems()">Delete all items</button>
         <button class="add-btn" style="margin-bottom:.8rem" onclick="restoreItems()">Restore starter items (emoji only)</button>
-        <button class="add-btn" style="margin-bottom:.8rem" onclick="addNewItems()">Add new items and update their prices</button>
+        <button class="add-btn" style="margin-bottom:.8rem" onclick="addNewItems()">Choose new items and set prices</button>
         <div class="admin-list" id="adminProductList"></div>
       </div>
       <div id="sec-add" class="admin-section">
@@ -1118,7 +1118,8 @@ function renderAdminInventory() {
   for (const [id, p] of Object.entries(products)) {
     html += `
       <div class="admin-item">
-        <div class="admin-item-info">
+        ${adminThumb(p)}
+        <div class="admin-item-info" style="flex:1">
           <strong>${p.emoji} ${p.name}</strong>
           <span>Category: ${p.cat} | Price: ${p.price} ETB / ${unitOf(p)}</span>
         </div>
@@ -1180,7 +1181,7 @@ function saveEditProduct() {
   if (!editingProductId || !products[editingProductId]) return;
   const name = document.getElementById('editName').value.trim();
   const price = parseFloat(document.getElementById('editPrice').value);
-  const urlImg = document.getElementById('editImg').value.trim();
+  const urlImg = fixImageLink(document.getElementById('editImg').value);
   const previewSrc = document.getElementById('editImgPreview').src;
   const uploadedImg = previewSrc && previewSrc.startsWith('data:') ? previewSrc : '';
   const img = uploadedImg || urlImg;
@@ -1212,7 +1213,7 @@ function addNewProductItem() {
   const name = document.getElementById('addName').value.trim();
   const cat = document.getElementById('addCat').value;
   const price = parseFloat(document.getElementById('addPrice').value);
-  const urlImg = document.getElementById('addImg').value.trim();
+  const urlImg = fixImageLink(document.getElementById('addImg').value);
   const previewSrc = document.getElementById('addImgPreview').src;
   const uploadedImg = previewSrc && previewSrc.startsWith('data:') ? previewSrc : '';
   const img = uploadedImg || urlImg;
@@ -1705,16 +1706,92 @@ const PHOTO_TOPICS = {
 })();
 
 // ---- Admin console: categories, settings, visitors ----
+// ---- Picture links ----
+function fixImageLink(u) {
+  u = (u || '').trim();
+  var m;
+  if ((m = u.match(/[?&]imgurl=([^&]+)/))) return decodeURIComponent(m[1]);
+  if ((m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/))) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800';
+  if (/dropbox\.com/.test(u)) return u.replace(/([?&])dl=0/, '$1raw=1');
+  if (/github\.com\/.+\/blob\//.test(u)) return u + (u.indexOf('?') > -1 ? '&' : '?') + 'raw=true';
+  return u;
+}
+function adminThumb(p) {
+  var box = 'width:56px;height:56px;border-radius:8px;margin-right:.7rem;flex-shrink:0;';
+  if (!p.img) return '<div style="' + box + 'display:flex;align-items:center;justify-content:center;background:#222;font-size:1.6rem">' + (p.emoji || '📦') + '</div>';
+  return '<img src="' + esc(p.img) + '" alt="" style="' + box + 'object-fit:cover;background:#fff" onerror="this.outerHTML=\'<span style=&quot;color:#ff4f4f;font-size:.7rem;margin-right:.7rem&quot;>Link not working</span>\'"/>';
+}
+['add', 'edit'].forEach(function(k) {
+  var input = document.getElementById(k + 'Img'), img = document.getElementById(k + 'ImgPreview');
+  var note = document.createElement('div');
+  note.style.cssText = 'color:#ff4f4f;font-size:.8rem;margin-top:.3rem';
+  input.parentNode.appendChild(note);
+  input.oninput = function() {
+    document.getElementById(k + 'ImgFile').value = '';
+    note.textContent = '';
+    var link = fixImageLink(input.value);
+    if (link) { img.src = link; img.style.display = 'block'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; }
+  };
+  img.onload = function() { note.textContent = ''; img.style.display = 'block'; };
+  img.onerror = function() {
+    if (!input.value.trim()) return;
+    img.style.display = 'none';
+    note.textContent = 'This link does not show a picture. On the picture itself, choose “Copy image address” and paste that.';
+  };
+});
+
+// ---- Choose which new items to add; nothing is saved until you confirm ----
+function addNewItems() {
+  if (!adminAuthenticated) return;
+  var box = document.getElementById('pickModal');
+  if (box) box.remove();
+  box = document.createElement('div');
+  box.id = 'pickModal'; box.className = 'admin-overlay open'; box.style.zIndex = 500;
+  var keys = Object.keys(STARTER).filter(function(k) { return k.indexOf('n_') === 0; })
+    .sort(function(a, b) { return !!products[a] - !!products[b]; });
+  var field = 'background:#1c1900;color:#f5ecd7;border:1px solid #3a3000;border-radius:6px;padding:.4rem;';
+  box.innerHTML = '<div class="admin-panel"><h2>Choose items</h2><p>Tick the items you want, set the price, then press Save.</p>' +
+    keys.map(function(k) {
+      var p = products[k] || STARTER[k];
+      return '<div data-key="' + k + '" style="border-bottom:1px solid #3a3000;padding:.6rem 0">' +
+        '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox"/> <b>' + esc(p.name) + '</b> <small>' + (products[k] ? 'already in store' : 'new') + '</small></label>' +
+        '<div style="display:flex;gap:.4rem;margin-top:.4rem"><input type="number" min="0" value="' + p.price + '" aria-label="Price (ETB)" style="' + field + 'width:6.5rem"/>' +
+        '<input type="text" value="' + esc(p.img || '') + '" placeholder="Picture link (optional)" style="' + field + 'flex:1;min-width:0"/></div></div>';
+    }).join('') +
+    '<div class="modal-actions" style="position:sticky;bottom:-1.75rem;background:#101010;padding:.8rem 0"><button class="modal-cancel">Cancel</button><button class="modal-submit">Save ticked items</button></div></div>';
+  document.body.appendChild(box);
+  box.addEventListener('input', function(e) {
+    if (e.target.type !== 'checkbox') e.target.closest('[data-key]').querySelector('[type=checkbox]').checked = true;
+  });
+  box.querySelector('.modal-cancel').onclick = function() { box.remove(); };
+  box.querySelector('.modal-submit').onclick = function() {
+    var rows = Array.from(box.querySelectorAll('[data-key]')).filter(function(r) { return r.querySelector('[type=checkbox]').checked; });
+    if (!rows.length) { alert('Tick at least one item.'); return; }
+    if (rows.some(function(r) { var v = r.querySelector('[type=number]').value; return v === '' || Number(v) < 0; })) { alert('Every ticked item needs a price.'); return; }
+    rows.forEach(function(r) {
+      var k = r.dataset.key, item = products[k] || Object.assign({}, STARTER[k]);
+      item.price = Math.round(Number(r.querySelector('[type=number]').value));
+      var link = fixImageLink(r.querySelector('[type=text]').value);
+      if (link) item.img = link;
+      products[k] = item;
+      if ((item.cat === 'stationery' || item.cat === 'gifts') && !CATS.some(function(c) { return c.id === item.cat; }))
+        CATS.push(item.cat === 'gifts' ? { id: 'gifts', name: 'Dolls & Flowers', icon: '💐' } : { id: 'stationery', name: 'Stationery', icon: '✏️' });
+    });
+    box.remove();
+    saveConfig(); renderAdminInventory(); publishNow(true);
+  };
+}
 function restoreItems() {
   if (!adminAuthenticated || !confirm('Put the starter items back with emoji only and publish?')) return;
   TOO_PRICEY.forEach(id => delete products[id]);
   Object.assign(products, JSON.parse(JSON.stringify(STARTER)));
   Object.keys(products).forEach(k => { if (['burger', 'pizza'].includes(products[k].cat)) delete products[k]; });
   CATS = CATS.filter(c => !['burger', 'pizza'].includes(c.id));
-  addNewItems();
+  addStarterItems();
   renderProducts();
 }
-function addNewItems() {
+function addStarterItems() {
   if (!adminAuthenticated) return;
   ["n_macaroni", "n_pasta", "n_sunchips", "n_exercise_book", "n_pen", "n_pencil", "n_eraser", "n_sharpener", "n_ruler", "n_colored_pencils", "n_markers", "n_highlighter", "n_glue_stick", "n_school_bag", "n_calculator", "n_doll"].forEach(k => { if (products[k]) Object.assign(products[k], { name: STARTER[k].name, price: STARTER[k].price }); });
   Object.keys(STARTER).filter(k => k.startsWith('n_') && !products[k]).forEach(k => products[k] = Object.assign({}, STARTER[k]));
