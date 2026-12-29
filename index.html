@@ -424,6 +424,7 @@ img[data-logo]{display:block}
       <div id="sec-cats" class="admin-section"><div class="x-row"><input id="catIcon" placeholder="🎁" maxlength="4" style="width:4rem"/><input id="catName" placeholder="New category name" style="flex:1"/><button class="add-btn" style="width:auto" onclick="addCategory()">Add category</button></div><div id="catList"></div></div>
       <div id="sec-settings" class="admin-section"><div class="form-group"><label>Announcement at the top of the site (empty hides it)</label><input type="text" id="setNotice"/></div><label class="x-row"><input type="checkbox" id="setClosed"/> Pause ordering (store closed)</label><div class="form-group"><label>Delivery fee per km (ETB)</label><input type="number" id="setKm"/></div><div class="form-group"><label>Take away fee, one burger or pizza (ETB)</label><input type="number" id="setOne"/></div><div class="form-group"><label>Take away fee each, two or more (ETB)</label><input type="number" id="setEach"/></div><div class="form-group"><label>Markup added to new items (%)</label><input type="number" id="setMarkup"/></div><button class="add-btn" onclick="saveSettings()">Save settings</button></div>
       <div id="sec-inventory" class="admin-section active">
+        <button class="add-btn" style="margin-bottom:.8rem" onclick="addNewItems()">Import items and pictures</button>
         <button class="add-btn" style="background:#b00020;margin-bottom:.8rem" onclick="deleteAllItems()">Delete all items</button>
         <div class="admin-list" id="adminProductList"></div>
       </div>
@@ -1630,21 +1631,30 @@ function adminThumb(p) {
   };
 });
 
-// ---- Choose which new items to add; nothing is saved until you confirm ----
+// ---- Import list: nothing is saved until you press Save ----
+const IMPORT = [["Soft & Blue For Woman Parfum", 5872, "beauty", "🧴"], ["Jordaine For Women Parfum", 5872, "beauty", "🧴"], ["Ivory Jewels Woman Perfume", 5872, "beauty", "🧴"], ["Lifebuoy Hand Soap", 89, "beauty", "🧴"], ["Lux Soft Touch Beauty Soap 70g", 110, "beauty", "🧴"], ["Holiday Package 1", 4367, "food", "🛒"], ["Holiday Package 2", 3903, "food", "🛒"], ["Asbeza Package 1", 10155, "food", "🛒"], ["Asbeza Package 2", 24514, "food", "🛒"], ["Moon Cookies Vanilla and Ginger", 560, "food", "🛒"], ["Addis Tea 100g", 256, "food", "🛒"], ["Safa Bicarbonate Soda", 518, "food", "🛒"], ["Kojj Macaroni", 168, "food", "🛒"], ["Sugar 1kg", 358, "food", "🛒"], ["Faragello Gold Apple Juice 1L", 1093, "juice", "🧃"], ["Abyssinia Jar Water 18.9L", 238, "juice", "🧃"], ["Gift Package", 2911, "gifts", "🎁"], ["12 Color Pencils", 181, "stationery", "✏️"], ["4 Pack Slap Rulers", 670, "stationery", "✏️"], ["4 Subject Notebook", 608, "stationery", "✏️"], ["Comix Fastener", 702, "stationery", "✏️"], ["Comix Punch B2914N", 551, "stationery", "✏️"], ["Comix Staples B3058", 91, "stationery", "✏️"], ["Economy Stationery Glue 50ml", 214, "stationery", "✏️"], ["Fruit Shaped Pencil Sharpener (5 pcs)", 349, "stationery", "✏️"], ["Komodo-Lo Stapler", 1564, "stationery", "✏️"], ["Note Book", 544, "stationery", "✏️"], ["Pencil Eraser", 55, "stationery", "✏️"], ["SinarLine Exercise Book 50 Sheets", 122, "stationery", "✏️"], ["Lunch Box", 4479, "stationery", "✏️"], ["Disney Cinderella Coloring & Activity Book", 967, "kids", "🖍️"], ["Barbie 36 Crayons", 1451, "kids", "🖍️"], ["Tumha Multi Purpose Scourer 500g", 175, "cleaning", "🧽"], ["Bravo Tissue", 101, "cleaning", "🧽"], ["555 Laundry Soap Rose", 155, "cleaning", "🧽"], ["Geramax Double Fry Pan XP-40C", 6424, "household", "🏠"], ["12 Cup Nonstick Muffin Pan", 1490, "household", "🏠"], ["CLOROX Gel Air Freshener 170g", 1925, "household", "🏠"], ["Water Jug", 1194, "household", "🏠"], ["Evenflo Glass Bottle with Cozy", 869, "baby", "🍼"], ["Pet Stain Odor & Urine Remover 473ml", 1615, "pet", "🐾"], ["My Pet's Friend Dog Shampoo 473ml", 1440, "pet", "🐾"], ["HQ Pets Item", 2352, "pet", "🐾"], ["Cool Gear Water Bottle 946ml", 5444, "sport", "⚽"]];
+const IMPORT_IMG = ["https://addisber.com/wp-content/uploads/2026/05/178-300x300.png", "https://addisber.com/wp-content/uploads/2026/05/3-300x300.jpg", "https://addisber.com/wp-content/uploads/2021/03/p3-300x300.png", "https://addisber.com/wp-content/uploads/2020/02/124-300x300.jpg", "https://addisber.com/wp-content/uploads/2020/02/62-1-300x300.png", "https://addisber.com/wp-content/uploads/2025/03/000000000001-300x300.png", "https://addisber.com/wp-content/uploads/2025/03/12131-300x300.png", "https://addisber.com/wp-content/uploads/2026/01/Addisber-Asbeza-300x300.png", "https://addisber.com/wp-content/uploads/2026/01/Addisber-Asbeza-png-1-300x300.png", "https://addisber.com/wp-content/uploads/2021/02/31-3-300x300.jpg", "https://addisber.com/wp-content/uploads/2023/08/4-1-300x300.jpg", "https://addisber.com/wp-content/uploads/2023/06/19-1-300x300.jpg", "https://addisber.com/wp-content/uploads/2020/07/27-1-300x300.png", "https://addisber.com/wp-content/uploads/2023/08/12-2-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/11/Faragello-Juice-300x300.png", "https://addisber.com/wp-content/uploads/2023/06/1-1-300x300.jpg", "https://addisber.com/wp-content/uploads/2025/01/6044359917667730038_1211-300x300.jpg", "https://addisber.com/wp-content/uploads/2025/10/3-300x300.png", "https://addisber.com/wp-content/uploads/2021/12/9-1-300x300.jpg", "https://addisber.com/wp-content/uploads/2023/04/8-1-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/06/8-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/06/5-300x300.jpg", "https://addisber.com/wp-content/uploads/2020/07/150-300x300.png", "https://addisber.com/wp-content/uploads/2026/06/9-300x300.jpg", "https://addisber.com/wp-content/uploads/2025/08/sharpner-fruit-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/06/10-300x300.jpg", "https://addisber.com/wp-content/uploads/2025/10/46-300x300.png", "https://addisber.com/wp-content/uploads/2025/08/Untitled-3eraser-300x300.jpg", "https://addisber.com/wp-content/uploads/2020/09/16-5-300x300.png", "https://addisber.com/wp-content/uploads/2025/07/Untitled-47-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/10/Cindeerella-png-2-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Crayons-300x300.png", "https://addisber.com/wp-content/uploads/2026/11/Tumha-multi-Purpose-300x300.png", "https://addisber.com/wp-content/uploads/2025/09/50-300x300.png", "https://addisber.com/wp-content/uploads/2023/09/33-300x300.jpg", "https://addisber.com/wp-content/uploads/2026/11/Doubl-Fry-Pan-png-300x300.png", "https://addisber.com/wp-content/uploads/2026/11/Muffins-png-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Clorox-300x300.png", "https://addisber.com/wp-content/uploads/2026/12/jar.jpg", "https://addisber.com/wp-content/uploads/2026/12/Bonus-Cozy-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Pet-Stain-Png-2-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Dog-Shampoo-png-1-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Hq-Pets-Double-Sided-png-2-300x300.png", "https://addisber.com/wp-content/uploads/2026/10/Cool-Gear-new-Png-300x300.png"];
+const IMPORT_CATS = [["beauty", "Beauty", "✦"], ["food", "Food", "🛒"], ["juice", "Juices", "🧃"], ["gifts", "Dolls & Flowers", "💐"], ["stationery", "Stationery", "✏️"], ["kids", "Kids", "🖍️"], ["cleaning", "Cleaning", "🧽"], ["household", "Household", "🏠"], ["baby", "Baby", "🍼"], ["pet", "Pet Products", "🐾"], ["sport", "Sports", "⚽"]];
+// ---- Choose which new items to add ----
 function addNewItems() {
   if (!adminAuthenticated) return;
   var box = document.getElementById('pickModal');
   if (box) box.remove();
   box = document.createElement('div');
   box.id = 'pickModal'; box.className = 'admin-overlay open'; box.style.zIndex = 500;
-  var keys = Object.keys(STARTER).filter(function(k) { return k.indexOf('n_') === 0; })
-    .sort(function(a, b) { return !!products[a] - !!products[b]; });
+  var list = [];
+  IMPORT.forEach(function(r, i) {
+    var id = Object.keys(products).filter(function(k) { return products[k].name.toLowerCase() === r[0].toLowerCase(); })[0];
+    if (!id) list.push({ key: 'imp_' + i, name: r[0], price: r[1], cat: r[2], emoji: r[3], unit: 'pcs', desc: '', img: IMPORT_IMG[i] });
+    else if (!products[id].img) list.push(Object.assign({}, products[id], { key: id, img: IMPORT_IMG[i] }));
+  });
+  if (!list.length) { alert('All these items are already in your store.'); return; }
   var field = 'background:#1c1900;color:#f5ecd7;border:1px solid #3a3000;border-radius:6px;padding:.4rem;';
   box.innerHTML = '<div class="admin-panel"><h2>Choose items</h2><p>Tick the items you want, set the price, then press Save.</p>' +
-    keys.map(function(k) {
-      var p = products[k] || STARTER[k];
+    list.map(function(p) {
+      var k = p.key;
       return '<div data-key="' + k + '" style="border-bottom:1px solid #3a3000;padding:.6rem 0">' +
-        '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox"/> <b>' + esc(p.name) + '</b> <small>' + (products[k] ? 'already in store' : 'new') + '</small></label>' +
+        '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" checked/> <b>' + esc(p.name) + '</b> <small>' + esc(p.cat) + '</small></label>' +
         '<div style="display:flex;gap:.4rem;margin-top:.4rem"><input type="number" min="0" value="' + p.price + '" aria-label="Price (ETB)" style="' + field + 'width:6.5rem"/>' +
         '<input type="text" value="' + esc(p.img || '') + '" placeholder="Picture link (optional)" style="' + field + 'flex:1;min-width:0"/></div></div>';
     }).join('') +
@@ -1659,13 +1669,13 @@ function addNewItems() {
     if (!rows.length) { alert('Tick at least one item.'); return; }
     if (rows.some(function(r) { var v = r.querySelector('[type=number]').value; return v === '' || Number(v) < 0; })) { alert('Every ticked item needs a price.'); return; }
     rows.forEach(function(r) {
-      var k = r.dataset.key, item = products[k] || Object.assign({}, STARTER[k]);
+      var k = r.dataset.key, item = Object.assign({}, list.filter(function(p) { return p.key === k; })[0]);
+      delete item.key;
       item.price = Math.round(Number(r.querySelector('[type=number]').value));
       var link = fixImageLink(r.querySelector('[type=text]').value);
       if (link) item.img = link;
       products[k] = item;
-      if ((item.cat === 'stationery' || item.cat === 'gifts') && !CATS.some(function(c) { return c.id === item.cat; }))
-        CATS.push(item.cat === 'gifts' ? { id: 'gifts', name: 'Dolls & Flowers', icon: '💐' } : { id: 'stationery', name: 'Stationery', icon: '✏️' });
+      IMPORT_CATS.forEach(function(c) { if (c[0] === item.cat && !CATS.some(function(x) { return x.id === c[0]; })) CATS.push({ id: c[0], name: c[1], icon: c[2] }); });
     });
     box.remove();
     saveConfig(); renderAdminInventory(); publishNow(true);
