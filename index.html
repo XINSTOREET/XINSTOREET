@@ -283,37 +283,17 @@ img[data-logo]{display:block}
   <button class="nav-category" onclick="selectCategory('all')">▦ &nbsp; All Categories⌄</button>
   <div class="nav-categories" id="categoriesBar"></div>
 </nav>
-<section id="slider" aria-label="Store highlights">
-<div id="slides"><img src="slide1.jpg" alt="Everything you need in one place" width="1280" height="720"/><img src="slide2.jpg" alt="Your one-stop shop in Ethiopia" width="1280" height="720" loading="lazy"/><img src="slide3.jpg" alt="Everything for kids" width="1280" height="720" loading="lazy"/><img src="slide4.jpg" alt="Smart shopping for every generation" width="1280" height="720" loading="lazy"/></div>
-<button type="button" class="sl-btn" data-d="-1" aria-label="Previous" style="left:8px">‹</button><button type="button" class="sl-btn" data-d="1" aria-label="Next" style="right:8px">›</button>
-<div id="dots"></div>
+<section class="hero-banner">
+  <div class="hero-copy">
+    <div class="hero-kicker">WELCOME TO YOUR ONLINE MARKET</div>
+    <h1>XIN <em>STORE</em> ET</h1>
+    <p>Shop Food, Electronics, Shoes,<br/>Clothing &amp; More</p>
+    <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Shop Now <span>→</span></button>
+  </div>
+  <div class="hero-art" aria-hidden="true"><img class="hero-logo" data-logo="full" alt=""/></div>
+  <div class="hero-seal">BEST<br/>PRICES<br/><small>IN ETHIOPIA</small></div>
 </section>
-<style>
-@media(max-width:480px){.brand-copy{display:none!important}}
-#slider{position:relative;max-width:1600px;margin:0 auto}
-#slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#slides::-webkit-scrollbar{display:none}
-#slides img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;scroll-snap-align:start;cursor:pointer}
-.sl-btn{position:absolute;top:calc(50% - 30px);width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1;cursor:pointer}
-#dots{display:flex;justify-content:center;gap:8px;padding:8px}
-#dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#ccc;cursor:pointer}
-#dots button.on{background:#fd6a02}
-</style>
-<script>
-(function(){
-  var t=document.getElementById('slides'),d=document.getElementById('dots'),n=t.children.length,last=Date.now();
-  function cur(){return Math.round(t.scrollLeft/(t.clientWidth||1));}
-  function go(i){t.scrollTo({left:((i+n)%n)*t.clientWidth,behavior:'smooth'});}
-  function mark(){Array.from(d.children).forEach(function(b,i){b.className=i===cur()?'on':'';});}
-  for(let i=0;i<n;i++){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(i+1));b.onclick=function(){last=Date.now();go(i);};d.appendChild(b);}
-  document.querySelectorAll('.sl-btn').forEach(function(b){b.onclick=function(){last=Date.now();go(cur()+Number(b.dataset.d));};});
-  t.onclick=function(){document.getElementById('catalog').scrollIntoView({behavior:'smooth'});};
-  t.onscroll=mark;
-  ['touchstart','pointerdown','wheel'].forEach(function(e){t.addEventListener(e,function(){last=Date.now();},{passive:true});});
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){if(Date.now()-last>4500){last=Date.now();go(cur()+1);}},500);
-  mark();
-})();
-</script>
+<style>@media(max-width:480px){.brand-copy{display:none!important}}</style>
 <div class="service-strip">
   <div><b>🚚</b><span><strong>Fast Delivery</strong><small>Across Ethiopia</small></span></div>
   <div><b>🛡️</b><span><strong>Secure Ordering</strong><small>Shop with confidence</small></span></div>
