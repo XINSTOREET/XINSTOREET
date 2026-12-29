@@ -497,6 +497,8 @@ img[data-logo]{display:block}
     <div class="form-group" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;">
       <label style="color:var(--gold2);font-weight:700;margin-bottom:.5rem;">Before you order, please agree to the following:</label>
       <ol style="margin:.3rem 0 .7rem 1.1rem;padding:0;font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:.35rem;">
+        <li><b>Your order comes the same day or the next day.</b></li>
+        <li><b>Orders cannot be cancelled once placed.</b> Damaged or faulty items can be replaced or refunded within 15 days.</li>
         <li>Your name, phone number, and location are used only to process and deliver this order.</li>
         <li>We do not sell or share your personal information with third parties for marketing.</li>
         <li>Your live location is used only to calculate the delivery distance/fee and help our rider find you.</li>
@@ -507,7 +509,7 @@ img[data-logo]{display:block}
       </ol>
       <label style="display:flex;align-items:flex-start;gap:.5rem;font-size:.82rem;color:var(--text);cursor:pointer;">
         <input type="checkbox" id="agreePrivacy" style="margin-top:.2rem;width:16px;height:16px;flex-shrink:0;"/>
-        <span>I have read and agree to the privacy rules above.</span>
+        <span>I have read and agree to the order and privacy rules above.</span>
       </label>
     </div>
     <div style="margin: 1rem 0; font-weight: bold; font-size: 1.1rem; color: var(--gold2);" id="modalTotalPay"></div>
@@ -854,6 +856,73 @@ function closeCheckoutModal() {
   document.getElementById('checkoutModal').classList.remove('open');
 }
 
+function showReceipt(name, phone, subtotal, fee, takeaway, total) {
+  var old = document.getElementById('receipt'); if (old) old.remove();
+  var etb = function(n) { return n.toLocaleString() + ' ETB'; };
+  var row = function(a, b) { return '<tr><td style="padding:3px 0">' + a + '</td><td style="text-align:right;white-space:nowrap">' + b + '</td></tr>'; };
+  var items = Object.keys(cart).filter(function(id) { return products[id] && cart[id] > 0; }).map(function(id) {
+    var p = products[id];
+    return row(esc(p.name) + ' × ' + cart[id] + ' ' + esc(String(unitOf(p))), etb(p.price * cart[id]));
+  }).join('');
+  var now = new Date(), delivery = orderMode === 'delivery';
+  var box = document.createElement('div');
+  box.id = 'receipt';
+  box.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);overflow:auto;padding:16px';
+  box.innerHTML = '<div style="background:#fff;color:#111;max-width:420px;margin:0 auto;border-radius:12px;padding:20px;font-size:14px">' +
+    '<h2 style="color:#fd6a02;margin:0">Xin Store ET – Receipt</h2>' +
+    '<p style="margin:6px 0">No. XS-' + now.getTime().toString().slice(-8) + '<br>' + now.toLocaleString() + '<br>' + esc(name) + ' · ' + esc(phone) + '</p>' +
+    '<table style="width:100%;border-collapse:collapse;border-top:1px dashed #999;border-bottom:1px dashed #999">' + items + '</table>' +
+    '<table style="width:100%">' + row('Items', etb(subtotal)) + row('Delivery fee', delivery ? etb(fee) : 'Pickup – none') +
+    (takeaway ? row('Take away fee', etb(takeaway)) : '') + row('<b>Total to pay</b>', '<b>' + etb(total) + '</b>') + '</table>' +
+    '<h3 style="margin:12px 0 4px">Rules</h3><ul style="margin:0;padding-left:18px;line-height:1.5">' +
+    '<li>' + (delivery ? 'Your order will be delivered' : 'Your order will be ready for pickup') + ' the same day or the next day.</li>' +
+    '<li>No cancelling after you order.</li><li>Damaged or faulty items: contact us; replacement or refund within 15 days of purchase.</li></ul>' +
+    '<p style="margin:10px 0">xinstoreet@gmail.com · Telegram @xinstoreet_official</p>' +
+    '<div class="no-print" style="display:flex;gap:8px"><button type="button" onclick="saveReceipt()" style="flex:1;padding:10px;border:0;border-radius:8px;background:#fd6a02;color:#fff;font-weight:700">Save to phone</button>' +
+    '<button type="button" onclick="document.getElementById(\'receipt\').remove()" style="flex:1;padding:10px;border:1px solid #999;border-radius:8px;background:#fff;color:#111">Close</button></div></div>';
+  var css = document.createElement('style');
+  css.textContent = '@media print{body>*:not(#receipt){display:none!important}#receipt{position:static!important;background:#fff!important}.no-print{display:none!important}}';
+  box.appendChild(css);
+  document.body.appendChild(box);
+}
+
+function saveReceipt() {
+  var lines = [];
+  document.querySelectorAll('#receipt h2,#receipt h3,#receipt p,#receipt tr,#receipt li').forEach(function(el) {
+    if (el.tagName === 'TR') { lines.push([el.cells[0].innerText, el.cells[1].innerText]); return; }
+    el.innerText.split('\n').forEach(function(t) { lines.push([(el.tagName === 'LI' ? '• ' : '') + t, '', el.tagName[0] === 'H']); });
+  });
+  var c = document.createElement('canvas'), x = c.getContext('2d'), out = [];
+  var font = function(bold) { x.font = (bold ? 'bold 34px' : '28px') + ' sans-serif'; };
+  lines.forEach(function(l) {
+    font(l[2]);
+    var max = l[1] ? 720 - x.measureText(l[1]).width - 24 : 720, cur = '';
+    l[0].split(' ').forEach(function(w) {
+      if (cur && x.measureText(cur + ' ' + w).width > max) { out.push([cur, '', l[2]]); cur = w; }
+      else cur = cur ? cur + ' ' + w : w;
+    });
+    out.push([cur, l[1], l[2]]);
+  });
+  c.width = 800; c.height = out.length * 46 + 80;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  out.forEach(function(l, i) {
+    font(l[2]); x.fillStyle = l[2] ? '#fd6a02' : '#111';
+    x.textAlign = 'left'; x.fillText(l[0], 40, 70 + i * 46);
+    x.textAlign = 'right'; x.fillText(l[1], 760, 70 + i * 46);
+  });
+  c.toBlob(function(blob) {
+    var name = 'XinStore-receipt-' + Date.now() + '.png';
+    var download = function() {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(function(e) { if (e.name !== 'AbortError') download(); });
+    } else download();
+  });
+}
+
 function submitFinalOrder() {
   const name = document.getElementById('orderName').value.trim();
   const phone = document.getElementById('orderPhone').value.trim();
@@ -902,7 +971,7 @@ function submitFinalOrder() {
   sendOrderToTelegram(orderMessage);
   addOrderToHistory(name, phone, address, subtotal, fee, grandTotal);
 
-  alert(confirmationMsg);
+  showReceipt(name, phone, subtotal, fee, getTakeawayFee(), grandTotal);
   cart = {};
   updateCartCounters();
   renderProducts();
